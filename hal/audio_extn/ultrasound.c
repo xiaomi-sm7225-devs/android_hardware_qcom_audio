@@ -306,9 +306,10 @@ static snd_device_t us_get_output_snd_device(void)
         goto exit;
     }
 
-    if (us->headset_connected)
-        snd_device = SND_DEVICE_OUT_VOICE_HEADPHONES;
-
+    /*
+     * Not headphones even with a wired headset: the engine is suspended then, and
+     * the RX would force the headphone backend to 96 kHz and re-route music (gap).
+     */
     list_for_each(node, &us->adev->usecase_list) {
         usecase = node_to_item(node, struct audio_usecase, list);
         if (usecase->type == PCM_CAPTURE || usecase->out_snd_device == SND_DEVICE_NONE)
